@@ -1,7 +1,7 @@
 'use client'
 
 import useSWR, { mutate as revalidateKey } from 'swr'
-import { AlertTriangle, ArrowLeft, ArrowUpToLine, Check, ChevronDown, ClipboardList, Copy, Pencil, RotateCcw, Scissors, Trash2, UserPlus, Users, X } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, ArrowUpToLine, Check, ChevronDown, ClipboardList, Copy, Eye, EyeOff, Pencil, RotateCcw, Scissors, Trash2, UserPlus, Users, X } from 'lucide-react'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import React, { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -316,7 +316,9 @@ export default function TranscriptionPage() {
                                 </ul>
                                 <p className="mt-3 text-xs text-muted">
                                     Speakers are detected automatically. Tap a word or time to jump there in the audio. Spot a wrong word? Tap the pencil on that line to fix it. Wrong person? Tap the name on that line to
-                                    change who said it. Two people in one line? Tap the scissors and pick the word where the other person starts.
+                                    change who said it. Two people in one line? Tap the scissors and pick the word where the other person starts. Don’t
+                                    need a paragraph? Tap the crossed-out eye to leave it out of downloads, copied text and new
+                                    minutes or reports. You can restore it any time.
                                 </p>
                             </Card>
                         </div>
@@ -367,7 +369,7 @@ function BackLink() {
     )
 }
 
-type SegmentPatch = { text?: string; speaker?: string }
+type SegmentPatch = { text?: string; speaker?: string; ignored?: boolean }
 
 /** First letter not already used as a speaker id (A–Z, then AA, AB…). */
 function nextSpeakerId(speakers: TranscriptSpeaker[]): string {
@@ -580,6 +582,18 @@ const SegmentRow = memo(function SegmentRow({
         }
     }
 
+    const toggleIgnored = async () => {
+        setSaving(true)
+        try {
+            await onSave(index, { ignored: !segment.ignored })
+            toast(segment.ignored ? 'Paragraph restored.' : 'Paragraph will be left out of exports.')
+        } catch (err) {
+            toast(errorMessage(err), 'error')
+        } finally {
+            setSaving(false)
+        }
+    }
+
     const startEdit = () => {
         setSplitting(false)
         setDraft(original)
@@ -617,6 +631,7 @@ const SegmentRow = memo(function SegmentRow({
                     </button>
                 )}
                 {segment.edited && !editing && <span className="text-[11px] italic text-muted">edited</span>}
+                {segment.ignored && <span className="text-[11px] font-semibold text-danger">Deleted · not in exports</span>}
                 {!editing && !splitting && (
                     <div className="ml-auto flex items-center gap-0.5 sm:opacity-0 sm:focus-within:opacity-100 sm:group-hover:opacity-100">
                         {index > 0 && (
@@ -631,6 +646,14 @@ const SegmentRow = memo(function SegmentRow({
                         )}
                         <button onClick={startEdit} disabled={saving} aria-label="Edit this line" title="Correct this line" className={ROW_ACTION}>
                             <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                            onClick={toggleIgnored}
+                            disabled={saving}
+                            aria-label={segment.ignored ? 'Restore this paragraph' : 'Ignore this paragraph'}
+                            title={segment.ignored ? 'Restore this paragraph (include it in exports)' : 'Ignore this paragraph (leave it out of exports)'}
+                            className={ROW_ACTION}>
+                            {segment.ignored ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
                         </button>
                     </div>
                 )}
@@ -712,7 +735,7 @@ const SegmentRow = memo(function SegmentRow({
                     </div>
                 </div>
             ) : (
-                <p className="text-[15px] leading-relaxed text-body">
+                <p className={`text-[15px] leading-relaxed ${segment.ignored ? 'text-slate-400' : 'text-body'}`}>
                     {segment.words.map((w, i) => {
                         const current = active && activeTime! >= w.start && activeTime! < Math.max(w.end, w.start + 0.15)
                         return (

@@ -1,6 +1,6 @@
 import type { TranscriptSegment, TranscriptSpeaker, Transcription } from '@/types'
 import { formatDateTime } from '@/utils/format'
-import { formatTimestamp, languageLabel, MODE_LABELS, speakerName, transcriptToText } from './helpers'
+import { formatTimestamp, includedSegments, languageLabel, MODE_LABELS, speakerName, transcriptToText } from './helpers'
 
 export type ExportFormat = 'txt' | 'docx' | 'pdf'
 
@@ -28,7 +28,10 @@ function saveBlob(blob: Blob, filename: string) {
 }
 
 /** Builds the file in the browser; docx/jspdf are imported on demand so they stay out of the page bundle. */
-export async function exportTranscript(format: ExportFormat, input: ExportInput) {
+export async function exportTranscript(format: ExportFormat, fullInput: ExportInput) {
+    const segments = includedSegments(fullInput.segments)
+    // Someone whose every line is ignored shouldn't be listed either.
+    const input = { ...fullInput, segments, speakers: fullInput.speakers.filter(sp => segments.some(s => s.speaker === sp.id)) }
     const name = safeName(input.transcription.title)
     if (format === 'txt') {
         const text = transcriptToText(input.transcription.title, input.segments, input.speakers, input.withTimes)

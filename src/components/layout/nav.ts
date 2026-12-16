@@ -1,4 +1,4 @@
-import { ClipboardList, Coins, FileText, Home, Languages, ScrollText, Settings, ShieldCheck } from 'lucide-react'
+import { CircleHelp, ClipboardList, Coins, FileText, Home, Languages, ScrollText, Settings, ShieldCheck } from 'lucide-react'
 import type { AuthUser } from '@/types'
 import { canUseAdmin } from '@/components/admin/nav'
 
@@ -20,6 +20,7 @@ export const NAV_ITEMS: NavItem[] = [
     { href: '/translate', label: 'Translate', Icon: Languages, mobile: true },
     { href: '/billing', label: 'Credits', Icon: Coins },
     { href: '/settings', label: 'Settings', Icon: Settings, mobile: true },
+    { href: '/help', label: 'Help', Icon: CircleHelp },
     // Admin pages live in their own shell, (admin)/admin/*. Customers never see this link.
     { href: '/admin', label: 'Admin console', Icon: ShieldCheck, visible: canUseAdmin },
 ]

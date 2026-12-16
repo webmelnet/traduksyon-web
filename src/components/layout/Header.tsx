@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { CircleUserRound, Coins, LogOut, Settings, ShieldCheck } from 'lucide-react'
+import { CircleHelp, CircleUserRound, Coins, LogOut, Settings, ShieldCheck } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { LogoMark } from '@/components/Logo'
 import type { AuthUser } from '@/types'
@@ -65,6 +65,7 @@ export default function Header({ user, onLogout }: { user: AuthUser; onLogout: (
                             <div className="py-1 text-sm" onClick={() => setOpen(false)}>
                                 <MenuLink href="/settings" Icon={Settings} label="Settings" />
                                 <MenuLink href="/billing" Icon={Coins} label="Credits" />
+                                <MenuLink href="/help" Icon={CircleHelp} label="Help" />
                                 {canUseAdmin(user) && <MenuLink href="/admin" Icon={ShieldCheck} label="Admin console" />}
                                 <button onClick={onLogout} className="flex w-full items-center gap-3 px-4 py-2.5 text-danger hover:bg-red-50">
                                     <LogOut className="h-4 w-4" /> Log out

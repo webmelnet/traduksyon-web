@@ -110,6 +110,8 @@ export interface TranscriptSegment {
     words: TranscriptWord[]
     /** Set once the user has corrected this segment by hand. */
     edited?: boolean
+    /** Left out of copy, exports and AI documents; still shown (greyed) in the transcript. */
+    ignored?: boolean
 }
 
 export interface TranscriptSpeaker {

@@ -1,7 +1,7 @@
 'use client'
 
 import useSWR, { useSWRConfig } from 'swr'
-import { ArrowDownCircle, ArrowUpCircle, CheckCircle2, Coins, CreditCard, FileText, Landmark, ScrollText, Smartphone, Sparkles, AudioLines } from 'lucide-react'
+import { ArrowDownCircle, ArrowUpCircle, CalendarClock, CheckCircle2, Coins, CreditCard, FileText, Landmark, QrCode, ScrollText, Smartphone, Sparkles, AudioLines } from 'lucide-react'
 import React, { useEffect, useState } from 'react'
 import Alert from '@/components/ui/Alert'
 import Badge from '@/components/ui/Badge'
@@ -190,7 +190,9 @@ function PackCard({ plan, busy, disabled, onSelect }: { plan: Plan; busy: boolea
 }
 
 function PaymentMethods({ methods }: { methods: string[] }) {
-    const icon = (m: string) => (m === 'card' ? CreditCard : m === 'gcash' || m === 'paymaya' || m === 'grab_pay' ? Smartphone : Landmark)
+    const wallets = ['gcash', 'paymaya', 'grab_pay', 'shopee_pay']
+    const icon = (m: string) =>
+        m === 'card' ? CreditCard : wallets.includes(m) ? Smartphone : m === 'qrph' ? QrCode : m === 'billease' ? CalendarClock : Landmark
     return (
         <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted">
             <span>Pay with:</span>

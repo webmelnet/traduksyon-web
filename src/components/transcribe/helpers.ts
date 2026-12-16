@@ -59,9 +59,12 @@ export function speakerName(speakers: TranscriptSpeaker[], id: string): string {
     return speakers.find(s => s.id === id)?.name || `Speaker ${id}`
 }
 
+/** Lines the user has not ignored: what copy and every export contain. */
+export const includedSegments = (segments: TranscriptSegment[]) => segments.filter(s => !s.ignored)
+
 /** Plain-text export using the current speaker names. */
 export function transcriptToText(title: string, segments: TranscriptSegment[], speakers: TranscriptSpeaker[], withTimes = true): string {
-    const body = segments
+    const body = includedSegments(segments)
         .map(s => `${withTimes ? `[${formatTimestamp(s.start)}] ` : ''}${speakerName(speakers, s.speaker)}: ${s.text}`)
         .join('\n\n')
     return `${title}\n\n${body}\n`

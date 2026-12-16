@@ -41,15 +41,19 @@ export function initials(name?: string): string {
         .join('')
 }
 
+// Keep in sync with billing.method_labels in traduksyon-api/config/billing.php.
 export const PAYMENT_METHOD_LABELS: Record<string, string> = {
     card: 'Credit / Debit Card',
     gcash: 'GCash',
     paymaya: 'Maya',
-    dob: 'Online Banking',
+    grab_pay: 'GrabPay',
+    shopee_pay: 'ShopeePay',
+    qrph: 'QR Ph (any bank app)',
+    dob: 'Online Banking (BPI)',
     dob_ubp: 'UnionBank Online',
     brankas_bdo: 'BDO Online',
-    qrph: 'QR Ph (any bank app)',
-    grab_pay: 'GrabPay',
-    billease: 'BillEase',
+    brankas_landbank: 'Landbank Online',
+    brankas_metrobank: 'Metrobank Online',
+    billease: 'BillEase (pay later)',
     bank_transfer: 'Bank Transfer',
 }

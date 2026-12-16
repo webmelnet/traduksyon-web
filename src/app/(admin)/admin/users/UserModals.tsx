@@ -1,14 +1,19 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
+import useSWR from 'swr'
 import Alert from '@/components/ui/Alert'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import Modal from '@/components/ui/Modal'
 import axios from '@/lib/axios'
-import type { FieldErrors, ManagedUser, Role } from '@/types'
+import type { FieldErrors, ManagedUser, Plan, Role } from '@/types'
 import { formatCredits } from '@/utils/credits'
 import { errorMessage } from '@/utils/format'
+
+const fetcher = (url: string) => axios.get(url).then(r => r.data)
+
+const selectCls = 'h-12 w-full rounded-xl border-line text-[15px] text-ink focus:border-primary focus:ring-4 focus:ring-primary/15'
 
 export function UserFormModal({
     open,
@@ -28,7 +33,11 @@ export function UserFormModal({
     const [form, setForm] = useState({ name: '', email: '', roles: ['User'] as string[], is_active: true })
     const [addCredits, setAddCredits] = useState('')
     const [creditNote, setCreditNote] = useState('')
+    const [planId, setPlanId] = useState('')
     const showCredits = !!user && canAddCredits && !user.credits.exempt
+    // Same active packs as the Credits page, so the amounts always match what customers can buy.
+    const { data: billing } = useSWR<{ plans: Plan[] }>(open && showCredits ? '/api/billing' : null, fetcher)
+    const plans = billing?.plans ?? []
     const [errors, setErrors] = useState<FieldErrors>({})
     const [saving, setSaving] = useState(false)
 
@@ -36,9 +45,16 @@ export function UserFormModal({
         if (!open) return
         setErrors({})
         setAddCredits('')
+        setPlanId('')
         setCreditNote('')
         setForm(user ? { name: user.name, email: user.email, roles: user.roles_list, is_active: user.is_active } : { name: '', email: '', roles: ['User'], is_active: true })
     }, [open, user])
+
+    const choosePlan = (id: string) => {
+        setPlanId(id)
+        const plan = plans.find(p => String(p.id) === id)
+        setAddCredits(plan ? String(plan.credits) : '')
+    }
 
     const toggleRole = (name: string) => setForm(f => ({ ...f, roles: f.roles.includes(name) ? f.roles.filter(r => r !== name) : [...f.roles, name] }))
 
@@ -121,7 +137,36 @@ export function UserFormModal({
                                 Current balance: <strong className="text-dark">{formatCredits(user.credits.balance)}</strong>. Leave blank to keep it as is.
                             </span>
                         </div>
-                        <Input id="u-credits" type="number" min={1} max={100000} step={1} label="Credits to add" placeholder="e.g. 100" value={addCredits} onChange={e => setAddCredits(e.target.value)} error={errors.credits} />
+                        {plans.length > 0 && (
+                            <div>
+                                <label htmlFor="u-plan" className="mb-1.5 block text-sm font-medium text-body">
+                                    Package
+                                </label>
+                                <select id="u-plan" value={planId} onChange={e => choosePlan(e.target.value)} className={selectCls}>
+                                    <option value="">None / custom amount</option>
+                                    {plans.map(p => (
+                                        <option key={p.id} value={p.id}>
+                                            {p.name} · {formatCredits(p.credits)}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        )}
+                        <Input
+                            id="u-credits"
+                            type="number"
+                            min={1}
+                            max={100000}
+                            step={1}
+                            label="Credits to add"
+                            placeholder="e.g. 100"
+                            value={addCredits}
+                            onChange={e => {
+                                setAddCredits(e.target.value)
+                                setPlanId('') // a typed amount is no longer the package's
+                            }}
+                            error={errors.credits}
+                        />
                         {addCredits.trim() !== '' && (
                             <Input id="u-credit-note" label="Note (optional)" placeholder="e.g. Council demo, refund for a bad recording" maxLength={150} value={creditNote} onChange={e => setCreditNote(e.target.value)} />
                         )}
